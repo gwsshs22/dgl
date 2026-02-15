@@ -38,16 +38,22 @@ def run_eval(training_dir, batch_size, dgl_datasets_root, trace_root, output_roo
         run_shell(gen_precom_cmd)
 
     output_dir = output_root / f"{graph_name}_{gnn}_bs{batch_size}"
+    trace_dir = f"{trace_root}/{graph_name}-random-{batch_size}"
+
+    if args.sampled:
+        output_dir = str(output_dir) + "_sampled"
+        trace_dir += "-sampled"
 
     analyze_cmd = f"""
 python -m omega.tools.recompute_policy_analysis \
   --graph_name {graph_name} \
   --part_config {dgl_datasets_root}/{graph_name}/{graph_name}.json \
   --training_dir {training_dir} \
-  --trace_dir {trace_root}/{graph_name}-random-{batch_size} \
+  --trace_dir {trace_dir} \
   --local_rank {local_rank} \
   --output_dir {output_dir} \
-  {'' if not args.thresholds else f'--thresholds {args.thresholds}' }
+  {'' if not args.thresholds else f'--thresholds {args.thresholds}' } \
+  {'' if not args.sampled else "--sampled"}
 """.strip()
     run_shell(analyze_cmd)
 
@@ -75,6 +81,7 @@ if __name__ == "__main__":
     parser.add_argument('--batch_sizes', default="1024")
     parser.add_argument('--local_rank', type=int, default=0)
     parser.add_argument("--thresholds", type=str)
+    parser.add_argument("--sampled", action="store_true")
 
     args = parser.parse_args()
     main(args)

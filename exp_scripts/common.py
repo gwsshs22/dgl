@@ -194,8 +194,8 @@ def exp_has_been_done(exp_result_dir):
 
 if __name__ == "__main__":
     run_exp(
-        4,
-        "ogbn-products",
+        2,
+        "yelp",
         "sage",
         3,
         [],
